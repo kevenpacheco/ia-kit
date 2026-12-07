@@ -1,17 +1,17 @@
 # k-discover
 
-Discovery e especificação. Primeira etapa do fluxo: **`/k-discover`** → `/k-plan` → `/k-build` → `/k-review` → `/k-verify` → `/k-commit`.
+Discovery e especificação. Primeira etapa do fluxo: **`/k-discover`** → `/k-plan` → `/k-build` (com `/k-review` e `/k-verify`) → `/k-commit`.
 
 ## O que faz
 
 Investiga o código com subagentes de leitura e entrevista você em rodadas numeradas, cada uma com a resposta recomendada. Só pergunta o que o repositório não responde, e nunca assume premissa: o que não foi decidido vira pergunta. Grava o **quê** (não o como) com critérios de aceite numerados. Nada é gravado como aprovado sem o seu "sim".
 
-É a etapa onde vale gastar: rode numa sessão com o modelo mais forte (Opus). As etapas seguintes rodam em modelos menores e dependem de a spec não deixar nada para interpretar.
+É a etapa onde vale gastar: rode numa sessão com o modelo mais forte (Opus). As etapas seguintes rodam em modelos menores e não param para perguntar: o que a spec deixar para interpretar, o `/k-build` decide sozinho e só informa no final.
 
 ## Quando usar
 
 - Ao iniciar qualquer feature, correção, refactor ou chore que vá virar commit.
-- Quando o `/k-plan` ou o `/k-build` pararem com um `duvidas.md` de produto.
+- Quando o `/k-plan` parar com um `duvidas.md` de produto (inclusive ao tratar um crítico do `/k-build` que muda a regra da spec).
 
 ## Uso
 

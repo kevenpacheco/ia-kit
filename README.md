@@ -3,27 +3,42 @@
 Skills do Claude Code para um fluxo de desenvolvimento **Spec-Lean**: gastar onde importa — entender e decidir o que fazer, com o modelo mais forte — e transformar isso num contrato (plano + testes de aceite travados) que modelos menores executam e validam com pouco erro.
 
 ```
-/k-discover → /k-plan → /k-build → /k-review → /k-verify → /k-commit
+/k-discover → /k-plan → /k-build (com /k-review e /k-verify) → /k-commit
 ```
 
 | Skill | O que faz | Modelo |
 |---|---|---|
 | `k-discover` | Investiga o código, entrevista você em rodadas até não restar decisão aberta e grava o **quê**: `contexto.md`, `spec.md` e `checklist.md` com IDs, com a sua aprovação | sessão em Opus |
-| `k-plan` | Grava o **como** em `plan.md` (mapa de arquivos, padrões a copiar, comandos, passos), cria a branch, escreve os testes de aceite falhando e trava o hash deles; uma simulação fria aponta o que ainda exigiria adivinhar | sessão em Opus |
-| `k-build` | Segue o plano até os testes de aceite ficarem verdes, sem alterá-los e sem sair do mapa; o que o plano não cobre vira `duvidas.md` | `sonnet` |
-| `k-review` | Code review por quatro subagentes em paralelo (padrões e aderência à spec e ao plano), consolidado em `review.md` | `sonnet` |
-| `k-verify` | Confere o contrato (hashes, escopo, um teste por ID), roda lint, tipos, testes e E2E, passa por um verificador independente e grava `validation-report.md` | `haiku` + verificador `sonnet` |
+| `k-plan` | Grava o **como** em `plan.md` (mapa de arquivos, padrões a copiar, comandos, passos), cria a branch, escreve os testes de aceite falhando e trava o hash deles; uma simulação fria aponta o que ainda exigiria adivinhar. Também é onde você decide os críticos que o build encontrar | sessão em Opus |
+| `k-build` | Segue o plano até os testes de aceite ficarem verdes, sem alterá-los e sem sair do mapa; depois dispara review e verify em subagentes, classifica os achados por criticidade e corrige até ficar limpo, tudo sem você chamar nada. Dúvida que cabe no contrato ele decide e informa no final; crítico volta ao `/k-plan` | `sonnet` |
+| `k-review` | Code review por quatro subagentes em paralelo (padrões e aderência à spec e ao plano), consolidado em `review.md`. Roda dentro do build; à mão, para revisar mudanças locais | `sonnet` |
+| `k-verify` | Confere o contrato (hashes, escopo, um teste por ID), roda lint, tipos, testes e E2E, passa por um verificador independente e grava `validation-report.md`. Roda dentro do build; à mão, quando o código mudou depois da verificação | `haiku` + verificador `sonnet` |
 | `k-commit` | Confere os portões, garante a branch e commita em Conventional Commits (pt-BR) | sessão |
 | `k-retro` | Fora do fluxo: transforma os achados de uma feature em guardrails e padrões de código | sessão |
 | `k-prune` | Fora do fluxo: audita `CLAUDE.md` e skills e propõe poda | sessão |
 
-Blocker no review ou reprovação no verify volta para `/k-build`, no máximo duas rodadas por spec. Dúvida que o plano não responde volta para `/k-plan` (técnica) ou `/k-discover` (produto). O processo se ajusta ao tamanho: pequeno (até ~3 arquivos) leva checklist e plano dentro do `spec.md` e pula o `/k-plan`; grande (mais de ~8 itens no checklist) é dividido em fatias, uma por sessão.
+O `/k-build` roda sozinho até o fim. Com os testes verdes, revisa e verifica em subagentes, classifica cada achado em `triagem.md` (crítico, alto, médio, baixo), corrige altos e médios e repete, no máximo duas rodadas de correção. Dúvida que o plano não responde e que cabe no contrato, ele decide (padrão do repositório → menor mudança → mais fácil de desfazer) e informa no final. Ele para em três casos:
+
+- **achado crítico** (LGPD, segurança, dinheiro, fluxo fora do ar, perda de dados…), ou dúvida que exigiria mudar o contrato: volta ao `/k-plan`, que decide com você e revisa o plano; regra da spec que muda segue para o `/k-discover`;
+- **limite de rodadas:** volta ao `/k-plan`;
+- **falha de ambiente:** você arruma o ambiente e roda o `/k-build` de novo.
+
+O processo se ajusta ao tamanho: pequeno (até ~3 arquivos) leva checklist e plano dentro do `spec.md` e pula o `/k-plan`; grande (mais de ~8 itens no checklist) é dividido em fatias, uma por sessão.
 
 ### Modelos e sessões
 
-`k-build`, `k-review` e `k-verify` fixam o modelo no frontmatter (`model:`). O Claude Code aplica esse override só no turno que invoca a skill, o que basta para etapas autônomas. `k-discover` e `k-plan` são conversas de vários turnos, então não fixam modelo: abra a sessão já no modelo mais forte (`/model`).
+`k-build`, `k-review` e `k-verify` fixam o modelo no frontmatter (`model:`). O Claude Code aplica esse override só no turno que invoca a skill, o que basta para etapas autônomas como o build, que não conversa com você. Dentro do build, cada subagente recebe o modelo no próprio disparo: revisores e verificador em `sonnet`, portões do verify em `haiku`. `k-discover` e `k-plan` são conversas de vários turnos, então não fixam modelo: abra a sessão já no modelo mais forte (`/model`).
 
 Abra **uma sessão nova por etapa**. Cada etapa lê só os artefatos da anterior, e trocar de modelo no meio de uma sessão longa descarta o cache do contexto acumulado.
+
+### Subagentes
+
+**Um subagente não dispara outro.** Só a sessão principal cria subagentes, por isso o `/k-build` dispara todos ele mesmo, em duas ondas:
+
+1. os quatro revisores (`k-review/referencias/revisores.md`) e os portões do verify (`k-verify` em modo subagente), em paralelo;
+2. o verificador independente (`k-verify/referencias/verificador.md`), que julga a saída dos testes e fecha o `Resultado`.
+
+O build consolida o `review.md` e não dá o próprio APROVADO. Rodados à mão, `/k-review` e `/k-verify` estão na sessão principal e disparam os próprios subagentes.
 
 ## Instalar
 
@@ -38,7 +53,7 @@ As skills são copiadas para `.claude/skills/` e a versão instalada fica regist
 | Quero... | Comando |
 |---|---|
 | ver as skills disponíveis | `npx skills add kevenpacheco/ia-kit --list` |
-| instalar só algumas | `npx skills add kevenpacheco/ia-kit -a claude-code -s k-discover k-plan` |
+| instalar só algumas | `npx skills add kevenpacheco/ia-kit -a claude-code -s k-discover k-plan` (o `k-build` precisa de `k-review` e `k-verify`) |
 | instalar para todos os meus projetos | acrescente `-g` (vai para `~/.claude/skills/`) |
 | fixar uma versão | `npx skills add kevenpacheco/ia-kit@v4.0.0 -a claude-code -s '*' -y` |
 
@@ -83,7 +98,11 @@ npx skills add kevenpacheco/ia-kit@v1.0.0 -a claude-code -s '*' -y
 
 ## Desenvolver no kit
 
-As skills ficam em `skills/<nome>/SKILL.md`, com `name` e `description` no frontmatter. **Sempre coloque o `description:` entre aspas duplas** — como é texto em pt-BR, costuma ter `: ` (dois-pontos + espaço), que num valor YAML sem aspas quebra o parse e faz o `npx skills add` pular a skill em silêncio (sem erro visível). Para testar uma mudança antes de publicar, instale a partir do clone local num projeto de teste:
+As skills ficam em `skills/<nome>/SKILL.md`, com `name` e `description` no frontmatter. **Sempre coloque o `description:` entre aspas duplas** — como é texto em pt-BR, costuma ter `: ` (dois-pontos + espaço), que num valor YAML sem aspas quebra o parse e faz o `npx skills add` pular a skill em silêncio (sem erro visível).
+
+**Nunca peça a um subagente que dispare outro subagente**: ele não consegue. Instrução que um subagente vai seguir (modo subagente, arquivos em `referencias/`) não pode mandar disparar subagente. Se uma etapa precisa de subagentes em vários níveis, quem dispara todos é a skill que roda na sessão principal, como o `/k-build` faz com o review e o verify. Para referenciar outra skill, use o caminho relativo à pasta da skill (`../k-review/...`), nunca `.claude/skills/`, que não vale na instalação com `-g`.
+
+Para testar uma mudança antes de publicar, instale a partir do clone local num projeto de teste:
 
 ```sh
 npx skills add <caminho-do-clone> -a claude-code -s '*' -y

@@ -1,6 +1,6 @@
 # k-verify
 
-Portões determinísticos de qualidade. Quinta etapa do fluxo: `/k-discover` → `/k-plan` → `/k-build` → `/k-review` → **`/k-verify`** → `/k-commit`.
+Portões determinísticos de qualidade. Roda dentro do `/k-build`: `/k-discover` → `/k-plan` → `/k-build` (com `/k-review` e **`/k-verify`**) → `/k-commit`.
 
 ## O que faz
 
@@ -9,12 +9,12 @@ O agente não declara pronto: prova. Cada item do checklist precisa de evidênci
 1. **Portões de contrato:** `spec.md` e testes de aceite com o hash gravado no `plan.md`, diff só em arquivos do mapa do plano, e cada ID do checklist com um teste que o leva no nome.
 2. Roda lint, tipos/build, testes (verbose) e mutação (se o projeto tiver).
 3. Valida telas via Playwright MCP quando a mudança toca interface.
-4. Passa por um verificador independente, que julga os testes unitários escritos pelo executor e tenta valores que ninguém citou.
+4. Passa por um verificador independente (`referencias/verificador.md`), que julga os testes unitários escritos pelo executor e tenta valores que ninguém citou.
 5. Grava `validation-report.md` amarrado ao código (`HEAD`, hash do diff e dos não rastreados).
 
 ## Quando usar
 
-Antes de declarar qualquer trabalho concluído e antes do `/k-commit`.
+No fluxo, você não chama: o `/k-build` dispara esta skill em subagente ao terminar a implementação (os passos 1 a 3 acima e o relatório) e depois o verificador independente, e ele mesmo classifica e corrige as falhas. À mão: antes de declarar qualquer trabalho concluído, ou quando o `/k-commit` pedir nova verificação porque o código mudou.
 
 ## Uso
 
@@ -34,7 +34,7 @@ APROVADO exige todos os portões de contrato e determinísticos verdes, 100% do 
 ## Encaminhamento
 
 - REPROVADO por contrato: `/k-build` desfaz a alteração, ou `/k-plan` se ela foi combinada (novo hash e mapa).
-- REPROVADO por portão ou checklist: `/k-build` e depois `/k-verify` de novo (limite de duas rodadas por spec).
+- REPROVADO por portão ou checklist: `/k-build`, que corrige, revisa e verifica de novo sozinho.
 - APROVADO: `/k-commit`.
 
 Não altera código de aplicação.
