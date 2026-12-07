@@ -108,4 +108,17 @@ Para testar uma mudança antes de publicar, instale a partir do clone local num 
 npx skills add <caminho-do-clone> -a claude-code -s '*' -y
 ```
 
-Publicar uma versão: depois do merge no `main`, crie a tag `vX.Y.Z` e faça `git push --tags`.
+### Versionamento
+
+A versão é automática: não crie tag na mão. A cada push no `main`, o workflow [`release.yml`](.github/workflows/release.yml) lê os commits desde a última tag, calcula a próxima versão, atualiza o `CHANGELOG.md`, cria a tag `vX.Y.Z` e publica a GitHub Release.
+
+O **tipo do commit** decide a versão ([Conventional Commits](https://www.conventionalcommits.org/pt-br/)):
+
+| Commit | Versão |
+|---|---|
+| `fix: ...` | patch (4.0.1 → 4.0.2) |
+| `feat: ...` | minor (4.0.1 → 4.1.0) |
+| `feat!: ...` ou rodapé `BREAKING CHANGE:` | major (4.0.1 → 5.0.0) |
+| `docs`, `chore`, `ci`, `refactor`, ... | sem release |
+
+Commit fora do padrão (ex.: `Update README`) é ignorado na conta. Vários `feat`/`fix` no mesmo PR geram uma versão só. Para rodar sem push, use **Actions → Release → Run workflow**.
