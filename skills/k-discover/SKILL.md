@@ -6,9 +6,9 @@ argument-hint: "[descrição do trabalho | slug de spec existente]"
 
 # k-discover — Discovery & Spec
 
-Fluxo: **k-discover** → k-plan → k-build → k-review → k-verify → k-commit.
+Fluxo: **k-discover** → k-plan → k-build (com k-review e k-verify em subagentes) → k-commit.
 
-Esta é a etapa onde se gasta: rode-a com o modelo mais forte disponível. Tudo que exigiria julgamento depois precisa ser resolvido aqui, porque as etapas seguintes rodam em modelos menores e não decidem nada. A spec diz **o quê**; o **como** é do `/k-plan`.
+Esta é a etapa onde se gasta: rode-a com o modelo mais forte disponível. Tudo que exigiria julgamento depois precisa ser resolvido aqui, porque as etapas seguintes rodam em modelos menores e não param para perguntar: o que a spec deixar em aberto, o `/k-build` decide sozinho pelo critério mais conservador e só informa no final. A spec diz **o quê**; o **como** é do `/k-plan`.
 
 ## Procedimento
 

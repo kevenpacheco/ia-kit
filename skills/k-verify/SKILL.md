@@ -1,13 +1,13 @@
 ---
 name: k-verify
-description: Portões determinísticos de qualidade. Confere que os testes de aceite não foram alterados (hash do plan.md), que o diff ficou dentro do mapa do plano e que cada ID do checklist tem teste passando; roda lint, tipos, testes, mutação (se houver) e validação visual via Playwright MCP; passa por um verificador independente e grava validation-report.md amarrado ao código. Use antes de declarar qualquer trabalho concluído e antes de /k-commit.
+description: "Portões determinísticos de qualidade. Confere que os testes de aceite não foram alterados (hash do plan.md), que o diff ficou dentro do mapa do plano e que cada ID do checklist tem teste passando; roda lint, tipos, testes, mutação (se houver) e validação visual via Playwright MCP; passa por um verificador independente e grava validation-report.md amarrado ao código. No fluxo, o /k-build dispara esta skill em subagente; use à mão antes de declarar qualquer trabalho concluído ou quando o /k-commit pedir nova verificação."
 argument-hint: "[slug]"
 model: haiku
 ---
 
 # k-verify — Autoverificação Determinística
 
-Fluxo: k-discover → k-plan → k-build → k-review → **k-verify** → k-commit.
+Fluxo: k-discover → k-plan → k-build (com k-review e **k-verify** em subagentes) → k-commit.
 
 O agente não declara pronto: prova. Cada item do checklist precisa de evidência de execução real. Quase tudo aqui é mecânico — rodar comando, comparar hash, copiar linha — e o julgamento fica com o verificador independente.
 
@@ -40,12 +40,7 @@ Rode nesta ordem e guarde a linha decisiva de cada saída:
 Sem Playwright MCP disponível, registre esses itens como `não verificado`, nunca como aprovados.
 
 ### 5. Verificador independente
-Subagente somente de leitura com `model: sonnet`, sem o raciocínio do autor: recebe `spec.md`, o checklist, o diff e as saídas dos testes. Os testes de aceite foram escritos pelo planejador e estão travados; o foco é o que o executor escreveu. Ele:
-1. para cada teste unitário novo, julga: "esse teste falharia se a lógica estivesse errada?" e aponta asserções frouxas (`toBeDefined()`, só "não lançou erro", contar chamadas em vez de checar o estado, valor esperado recalculado como o código calcula);
-2. para duas regras da spec, testa um valor que ninguém citou (outro lado da borda, vazio, muito grande) como teste descartável, sem commitar;
-3. aponta lógica no diff que nenhum teste exercita.
-
-Cada achado reprova o item correspondente. Sem subagente disponível: refaça este passo em sessão nova e registre `auto-verificado` no relatório.
+Dispare um subagente com `model: sonnet`, sem o raciocínio do autor, que leia e siga `referencias/verificador.md` (passe o caminho absoluto, o slug e a pasta da spec). Ele julga os testes unitários do executor, tenta valores que ninguém citou e aponta lógica sem teste. Cada achado reprova o item correspondente. Sem subagente disponível: refaça este passo em sessão nova e registre `auto-verificado` no relatório.
 
 ### 6. Gravar `validation-report.md` e marcar o checklist
 Na pasta da spec, sobrescrevendo a versão anterior. A evidência de cada item é a linha que o teste com aquele ID imprime ao passar, copiada da saída real desta execução, com o marcador de sucesso (`✓`, `PASSED`, `ok`). Um filtro que não seleciona nenhum teste não é evidência.
@@ -84,8 +79,15 @@ Marque `[x]` no checklist apenas os itens com evidência. APROVADO exige todos o
 
 ### 7. Encaminhar
 - **REPROVADO por contrato** (spec, teste de aceite ou escopo): diga qual arquivo divergiu. Se a mudança foi intencional e combinada, ela passa por `/k-plan` (novo hash e mapa); senão, `/k-build` desfaz.
-- **REPROVADO por portão ou checklist:** `Próximo passo: /k-build` para corrigir, depois `/k-verify` de novo (e `/k-review`, se a correção for além de ajuste pontual). Limite de duas rodadas de correção por spec: reprovado na rodada 2, pare e leve ao usuário o que ainda falha.
+- **REPROVADO por portão ou checklist:** `Próximo passo: /k-build <slug>`, que corrige, revisa e verifica de novo sozinho.
 - **APROVADO:** `Próximo passo: /k-commit`.
+
+## Modo subagente
+Quando o `/k-build` dispara esta skill em subagente:
+- Faça os passos 1 a 4 e o 6, com a rodada que o prompt informar. Pule o 5: um subagente não dispara outro, e o `/k-build` dispara o verificador logo depois. Pule o 7: quem classifica e corrige é o `/k-build`.
+- No relatório, deixe `## Verificador independente` como `pendente` e `## Resultado` como `pendente`; o verificador preenche os dois.
+- Não pergunte nada ao usuário. Comando que falta ou ferramenta indisponível entra no relatório como `falha de ambiente`, com o motivo.
+- Responda só com o caminho do `validation-report.md`, os itens reprovados e se alguma falha é de ambiente.
 
 ## Regras
 - Nunca marque item como aprovado sem execução real nesta sessão.

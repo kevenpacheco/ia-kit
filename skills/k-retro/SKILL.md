@@ -1,6 +1,6 @@
 ---
 name: k-retro
-description: Retro de uma feature. Lê review.md e validation-report.md da spec e transforma os erros reais em proteção para a próxima, com check automático (lint, hook, CI) para erro mecânico e padrão em CODING_STANDARDS.md para questão de julgamento. Use depois do /k-commit de uma feature, fora do fluxo; para podar regras antigas use /k-prune.
+description: Retro de uma feature. Lê triagem.md, review.md e validation-report.md da spec e transforma os erros reais em proteção para a próxima, com check automático (lint, hook, CI) para erro mecânico e padrão em CODING_STANDARDS.md para questão de julgamento. Use depois do /k-commit de uma feature, fora do fluxo; para podar regras antigas use /k-prune.
 argument-hint: "[slug]"
 ---
 
@@ -11,7 +11,7 @@ Fora do fluxo: roda depois do `/k-commit`. Só entra aprendizado com base em ach
 ## Procedimento
 
 ### 1. Coletar
-Localize a spec pelo slug ou pela pasta mais recente em `docs/specs/`. Leia `review.md` e `validation-report.md` (inclusive o que reprovou em rodadas anteriores, via `git log -p` da pasta se preciso).
+Localize a spec pelo slug ou pela pasta mais recente em `docs/specs/`. Leia `triagem.md`, `review.md` e `validation-report.md`. O `review.md` e o `validation-report.md` guardam só a última rodada; o histórico está no `triagem.md`: os achados de cada rodada com o nível, as `## Decisões do fluxo` (dúvidas que o plano ou a spec deixaram em aberto) e as seções `## Plano revisado` (críticos decididos pelo usuário). Dúvida decidida pelo fluxo que se repete entre specs é lacuna recorrente da spec ou do plano: proponha a regra que a evitaria.
 
 ### 2. Classificar cada achado recorrente ou grave
 - **Mecânico** (padrão sintático, API proibida, forma de import, local de arquivo): vira check automático — regra de lint, hook de pre-commit ou job de CI.

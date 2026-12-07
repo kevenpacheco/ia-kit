@@ -4,7 +4,7 @@ Retro de uma feature e geração de guardrails. Fora do fluxo principal: roda de
 
 ## O que faz
 
-Lê `review.md` e `validation-report.md` (inclusive rodadas anteriores via `git log -p`) e transforma os erros reais em proteção para a próxima feature. Só entra aprendizado baseado em achado concreto da spec, nunca preferência genérica.
+Lê `triagem.md` (todas as rodadas de review e verify, as dúvidas que o fluxo decidiu e os críticos que você decidiu), `review.md` e `validation-report.md` e transforma os erros reais em proteção para a próxima feature. Só entra aprendizado baseado em achado concreto da spec, nunca preferência genérica.
 
 | Tipo de achado | Vira |
 |---|---|

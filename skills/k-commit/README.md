@@ -1,10 +1,10 @@
 # k-commit
 
-Validação final e commit. Última etapa do fluxo: `/k-discover` → `/k-plan` → `/k-build` → `/k-review` → `/k-verify` → **`/k-commit`**.
+Validação final e commit. Última etapa do fluxo: `/k-discover` → `/k-plan` → `/k-build` (com `/k-review` e `/k-verify`) → **`/k-commit`**.
 
 ## O que faz
 
-1. Confere os portões: `review.md` sem blockers, `validation-report.md` APROVADO, checklist completo e código idêntico ao verificado (compara `HEAD` e hashes).
+1. Confere os portões: `review.md` sem blockers (salvo os que você aceitou no `/k-plan`, registrados em `## Plano revisado` do `triagem.md`), `validation-report.md` APROVADO, checklist completo e código idêntico ao verificado (compara `HEAD` e hashes).
 2. Confere o repositório: sem temporários, rascunhos ou segredos.
 3. Garante a branch certa e atualizada com `origin/main` (conflito nunca é resolvido sozinho).
 4. Cria commits pequenos em Conventional Commits, em português.
@@ -12,7 +12,7 @@ Validação final e commit. Última etapa do fluxo: `/k-discover` → `/k-plan` 
 
 ## Quando usar
 
-Depois do `/k-verify`, ou sempre que for commitar, abrir PR ou mesclar. Commit avulso, sem spec, pula a conferência dos portões e avisa você.
+Depois de um `/k-build` concluído (ele já roda review e verify), ou sempre que for commitar, abrir PR ou mesclar. Commit avulso, sem spec, pula a conferência dos portões e avisa você.
 
 ## Uso
 

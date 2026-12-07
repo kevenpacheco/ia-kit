@@ -1,22 +1,22 @@
 ---
 name: k-commit
-description: Validação final e commit. Confirma que review.md não tem blockers e que validation-report.md está APROVADO, garante a branch certa e cria commits em Conventional Commits (pt-BR); push, PR e merge só com confirmação do usuário. Use depois de /k-verify, ou sempre que for commitar, abrir PR ou mesclar no projeto.
+description: "Validação final e commit. Confirma que review.md não tem blockers abertos e que validation-report.md está APROVADO, garante a branch certa e cria commits em Conventional Commits (pt-BR); push, PR e merge só com confirmação do usuário. Use depois de um /k-build concluído (que já roda review e verify), ou sempre que for commitar, abrir PR ou mesclar no projeto."
 argument-hint: "[slug]"
 ---
 
 # k-commit — Validação Final & Commit
 
-Fluxo: k-discover → k-plan → k-build → k-review → k-verify → **k-commit**.
+Fluxo: k-discover → k-plan → k-build (com k-review e k-verify em subagentes) → **k-commit**.
 
 ## Procedimento
 
 ### 1. Conferir os portões
 Na pasta da spec (`docs/specs/*-<slug>/`):
-- `review.md` sem itens em `🔴 Blockers`.
+- `review.md` sem itens em `🔴 Blockers`, salvo um blocker que o usuário aceitou no `/k-plan` (seção `## Plano revisado` do `triagem.md`, com as palavras dele).
 - `validation-report.md` com `Resultado: APROVADO` e todos os itens do checklist marcados (`checklist.md`, ou a seção `## Checklist` do `spec.md`).
 - Código igual ao verificado: recalcule `HEAD`, hash do diff e hash dos não rastreados exatamente como o `k-verify` (seção **Código verificado** do relatório) e compare. Divergiu: rode `/k-verify` de novo.
 
-Faltou algo: pare e diga qual skill rodar. Commit avulso, sem spec (fora do fluxo): pule este passo e avise o usuário.
+Faltou algo: pare e diga qual skill rodar (`/k-build <slug>` para corrigir; código mudou depois do verify: `/k-verify <slug>`). Commit avulso, sem spec (fora do fluxo): pule este passo e avise o usuário.
 
 ### 2. Conferir o repositório
 `git status`, `git diff` e `git log --oneline -5`. Nenhum arquivo temporário, rascunho ou segredo pode entrar no commit.
@@ -35,7 +35,7 @@ Commits pequenos e focados, um por unidade lógica (spec com fatias: um commit p
 <corpo opcional: o que mudou e por quê; spec em docs/specs/<ts>-<slug>/>
 
 - Checklist de aceitação verificado via k-verify
-- Revisão de código concluída sem blockers via k-review
+- Revisão de código via k-review sem blockers abertos
 ```
 
 Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`. Passe a mensagem via HEREDOC no `git commit -m`.
